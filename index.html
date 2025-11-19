@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cafeteria Exemplo - Estrutura</title>
+  <style>
+    :root{
+      --bg:#fff8f2; --accent:#6b4f4b; --accent-2:#c99b7b; --muted:#6b6b6b; --card:#fff; --glass: rgba(255,255,255,0.6);
+      --radius:14px;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:#222}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;background:var(--card);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(107,79,75,0.07);position:sticky;top:0;z-index:40}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    nav{display:flex;gap:16px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    .btn{padding:8px 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+    main{padding:28px;max-width:1100px;margin:24px auto}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:center}
+    .hero-card{background:var(--card);padding:28px;border-radius:20px;box-shadow:0 10px 30px rgba(107,79,75,0.06)}
+    .hero h1{margin:0 0 8px;font-size:28px;color:var(--accent)}
+    .hero p{margin:0 0 16px;color:var(--muted)}
+    .search{display:flex;gap:8px}
+    .search input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #eee}
+
+    /* menu grid */
+    .menu{margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .item{background:var(--card);padding:14px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 20px rgba(0,0,0,0.03)}
+    .item img{width:84px;height:84px;border-radius:10px;object-fit:cover}
+    .item .info{flex:1}
+    .item h3{margin:0 0 6px;font-size:16px}
+    .price{font-weight:800;color:var(--accent)}
+    .meta{color:var(--muted);font-size:13px}
+
+    /* cart */
+    .cart-btn{position:fixed;right:22px;bottom:22px;background:var(--accent);color:#fff;padding:12px 16px;border-radius:999px;box-shadow:0 12px 30px rgba(107,79,75,0.18);cursor:pointer}
+    .cart-count{background:#fff;color:var(--accent);border-radius:999px;padding:2px 8px;margin-left:8px;font-weight:700}
+
+    /* footer */
+    footer{margin-top:36px;padding:24px;text-align:center;color:var(--muted)}
+
+    /* responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .menu{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:640px){
+      nav{display:none}
+      .menu{grid-template-columns:1fr}
+      .logo{width:40px;height:40px;border-radius:10px}
+      header{padding:12px}
+    }
+
+    /* simple modal */
+    .modal{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.open{display:flex}
+    .modal .panel{background:#fff;border-radius:12px;padding:18px;max-width:520px;width:100%}
+    .cart-list{max-height:320px;overflow:auto;margin-top:8px}
+    .cart-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f3f3f3}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <strong>Cafeteria Exemplo</strong><br>
+        <small style="color:var(--muted);font-weight:600">Café, lanches e aconchego</small>
+      </div>
+    </div>
+    <nav aria-label="Menu principal">
+      <a href="#cardapio">Cardápio</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn" id="openCart">Ver pedido <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Bem-vindo à nossa Cafeteria</h1>
+        <p>Selecionamos cafés especiais, lanches frescos e um espaço para você relaxar ou trabalhar.</p>
+        <div class="search">
+          <input type="search" id="search" placeholder="Procurar: expresso, pão de queijo, cappuccino..." aria-label="Pesquisar no cardápio">
+          <button class="btn" id="searchBtn">Buscar</button>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;align-items:center">
+          <div style="padding:8px 12px;border-radius:10px;background:var(--glass);font-weight:700">Aberto agora</div>
+          <div style="color:var(--muted)">Entrega disponível • Retirada rápida</div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <h3>Pedido rápido</h3>
+        <p class="meta">Clique em "Adicionar" nos itens abaixo para montar seu pedido.</p>
+        <div style="margin-top:10px;font-size:14px;color:var(--muted)">
+          Total: <strong id="cartTotal">R$ 0,00</strong>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn" id="checkoutBtn">Finalizar pedido</button>
+        </div>
+      </aside>
+    </section>
+
+    <section id="cardapio" style="margin-top:22px">
+      <h2 style="margin:0 0 12px">Cardápio</h2>
+      <div class="menu" id="menu">
+        <!-- Itens serão adicionados via JS para facilitar edição -->
+      </div>
+    </section>
+
+    <section id="sobre" style="margin-top:28px">
+      <h2>Sobre nós</h2>
+      <p class="meta">Pequena cafeteria local com foco em sustentabilidade e cafés de origem única. Espaço com tomadas e wi-fi.</p>
+    </section>
+
+    <footer id="contato">
+      <small>Endereço: Rua Exemplo, 123 • Telefone: (11) 9XXXX-XXXX • Horário: 07:00 - 20:00</small>
+    </footer>
+  </main>
+
+  <button class="cart-btn" id="cartBtn">🛒 Pedido <span class="cart-count" id="cartCountFloat">0</span></button>
+
+  <!-- Modal do carrinho -->
+  <div class="modal" id="cartModal" role="dialog" aria-modal="true" aria-label="Carrinho de compras">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Seu pedido</h3>
+        <button id="closeCart" style="background:none;border:0;font-size:18px;cursor:pointer">✕</button>
+      </div>
+      <div class="cart-list" id="cartList">
+        <!-- Linhas do carrinho -->
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <strong>Total:</strong>
+        <strong id="cartTotalModal">R$ 0,00</strong>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button id="clearCart" style="padding:8px 12px;border-radius:8px;border:1px solid #eee;background:#fff">Limpar</button>
+        <button class="btn" id="confirmOrder">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dados iniciais do cardápio (pode ser carregado de um JSON/servidor)
+    const menuData = [
+      {id:1,name:'Cappuccino',desc:'Café espresso com leite vaporizado e espuma',price:9.5,img:'https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=1'},
+      {id:2,name:'Expresso',desc:'Dose simples de espresso',price:5.0,img:'https://images.unsplash.com/photo-1506368249639-73a05d6f6488?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=2'},
+      {id:3,name:'Latte',desc:'Espresso com leite cremoso',price:10.0,img:'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=3'},
+      {id:4,name:'Pão de queijo',desc:'Quentinho e macio — porção com 2 unidades',price:7.0,img:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=4'},
+      {id:5,name:'Brownie',desc:'Brownie de chocolate com nozes',price:8.5,img:'https://images.unsplash.com/photo-1604908177079-4b6a6b4f3e2f?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=5'},
+      {id:6,name:'Chá Gelado',desc:'Chá refrescante com limão',price:6.0,img:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=6'}
+    ];
+
+    const menuEl = document.getElementById('menu');
+    const cart = {};// {id:{item, qty}}
+
+    function formatBRL(value){
+      return value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    }
+
+    function renderMenu(items){
+      menuEl.innerHTML = '';
+      items.forEach(it=>{
+        const div = document.createElement('article');
+        div.className = 'item';
+        div.innerHTML = `\
+          <img src="${it.img}" alt="${it.name}">\
+          <div class="info">\
+            <h3>${it.name} <span class="price">${formatBRL(it.price)}</span></h3>\
+            <div class="meta">${it.desc}</div>\
+          </div>\
+          <div>\
+            <button class="btn" data-id="${it.id}">Adicionar</button>\
+          </div>`;
+        menuEl.appendChild(div);
+      });
+
+      // ligar eventos
+      document.querySelectorAll('.item .btn').forEach(b=>{
+        b.addEventListener('click',e=>{
+          const id = +e.currentTarget.dataset.id;
+          addToCart(id);
+        })
+      });
+    }
+
+    function addToCart(id){
+      const item = menuData.find(x=>x.id===id);
+      if(!item) return;
+      if(!cart[id]) cart[id] = {item, qty:0};
+      cart[id].qty += 1;
+      updateCartUI();
+    }
+
+    function updateCartUI(){
+      const count = Object.values(cart).reduce((s,c)=>s+c.qty,0);
+      const total = Object.values(cart).reduce((s,c)=>s + c.qty*c.item.price,0);
+      document.getElementById('cartCount').textContent = count;
+      document.getElementById('cartCountFloat').textContent = count;
+      document.getElementById('cartTotal').textContent = formatBRL(total);
+      document.getElementById('cartTotalModal').textContent = formatBRL(total);
+      renderCartList();
+    }
+
+    function renderCartList(){
+      const list = document.getElementById('cartList');
+      list.innerHTML = '';
+      Object.values(cart).forEach(c=>{
+        const row = document.createElement('div');
+        row.className = 'cart-row';
+        row.innerHTML = `\
+          <div style="flex:1">${c.item.name} <div class="meta">${formatBRL(c.item.price)} x ${c.qty}</div></div>\
+          <div style="display:flex;gap:8px;align-items:center">\
+            <button data-id="${c.item.id}" class="small">−</button>\
+            <button data-id="${c.item.id}" class="small plus">+</button>\
+          </div>`;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.small').forEach(btn=>{
+        btn.style.padding='6px 8px';btn.style.border='1px solid #eee';btn.style.borderRadius='8px';btn.style.background='#fff';btn.style.cursor='pointer';
+        btn.addEventListener('click',e=>{
+          const id = +e.currentTarget.dataset.id;
+          if(e.currentTarget.classList.contains('plus')){ cart[id].qty += 1 }
+          else { cart[id].qty -= 1; if(cart[id].qty<=0) delete cart[id]; }
+          updateCartUI();
+        })
+      });
+    }
+
+    // Busca simples
+    document.getElementById('searchBtn').addEventListener('click',()=>{
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const filtered = menuData.filter(i => i.name.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
+      renderMenu(filtered.length ? filtered : menuData);
+    });
+
+    // Carrinho modal
+    const cartModal = document.getElementById('cartModal');
+    document.getElementById('openCart').addEventListener('click',()=>cartModal.classList.add('open'));
+    document.getElementById('cartBtn').addEventListener('click',()=>cartModal.classList.add('open'));
+    document.getElementById('closeCart').addEventListener('click',()=>cartModal.classList.remove('open'));
+    document.getElementById('clearCart').addEventListener('click',()=>{ for(let k in cart) delete cart[k]; updateCartUI(); });
+    document.getElementById('confirmOrder').addEventListener('click',()=>{
+      if(Object.keys(cart).length===0){ alert('Seu carrinho está vazio.'); return; }
+      alert('Pedido confirmado! (simulação)');
+      for(let k in cart) delete cart[k]; updateCartUI(); cartModal.classList.remove('open');
+    });
+
+    // Inicializa
+    renderMenu(menuData);
+    updateCartUI();
+  </script>
+</body>
+</html>
